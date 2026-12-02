@@ -10,7 +10,6 @@ use Mainstay\Content\PublicRead;
 use Mainstay\Content\Taxonomy;
 use Mainstay\Database\BadQuery;
 use Mainstay\Database\ContentStore;
-use Mainstay\Database\Paths;
 use Mainstay\Mainstay;
 use Mainstay\Navigation;
 use ReflectionClass;
@@ -36,9 +35,9 @@ final class Operations
     public const PUBLIC_DEPTH = 1;
 
     /* What a caller with no token is told on being refused. */
-    public const NOBODY = 'Without a token, only the types marked #[PublicRead] can be read, and nothing written.';
+    public const NOBODY = 'Without a token, only public types can be read, and nothing can be written.';
 
-    public function __construct(private Mainstay $mainstay, private Payload $payload, private Schema $schema, private Paths $paths) {}
+    public function __construct(private Mainstay $mainstay, private Payload $payload, private Schema $schema) {}
 
     /** @return list<array<string, mixed>> the types the caller may read */
     public function types(): array
@@ -173,7 +172,7 @@ final class Operations
                 is_subclass_of($type, Taxonomy::class) => 'taxonomy',
                 default => 'entry',
             },
-            'routed' => $this->paths->routed($type),
+            'routed' => $this->mainstay->route($type) !== null,
             'public' => (new ReflectionClass($type))->getAttributes(PublicRead::class) !== [],
             /* What a write takes, which a read hands back with what the
                fields point at loaded: /schema has that. */

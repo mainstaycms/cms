@@ -1,1 +1,0 @@
-<p>Wide body</p>
